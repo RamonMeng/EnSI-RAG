@@ -1,0 +1,79 @@
+# GitHub-safe example. Never commit a real API key.
+openai:
+  api_key_env: OPENAI_API_KEY
+  api_key: null
+  base_url: https://api.openai.com/v1
+  timeout_seconds: 180
+  max_retries: 5
+
+dataset:
+  name: PatronusAI/financebench
+  config: default
+  split: train
+  # Zero-based global row offset and number of consecutive queries.
+  start: 0
+  limit: 5
+
+paths:
+  data_dir: data/financebench
+  output_root: data/financebench_runs
+  # Optional fixed run directory. Leave null to derive it from split/start/limit.
+  work_dir: null
+
+models:
+  # Alias extraction, full-filing table localization, and paragraph records.
+  preprocessing:
+    model: gpt-4.1-mini
+    temperature: 0.0
+  # Planner, comparison adjudicator, final answer, and answer repair.
+  qa:
+    model: gpt-4.1
+    temperature: 0.0
+    max_tokens_plan: 2048
+    max_tokens_answer: 2048
+    max_tokens_justification: 1600
+  # Evidence-grounded explanation written after the final answer is fixed.
+  justification:
+    model: gpt-4.1
+    temperature: 0.0
+  # Sliders soft and hard evaluators.
+  judge:
+    model: gpt-4.1
+    temperature: 0.0
+    max_output_tokens: 4096
+
+preprocessing:
+  llm_table_extraction: true
+  paragraph_passages: true
+  llm_paragraph_records: true
+  chunk_lines: 260
+  overlap_lines: 35
+  max_tokens_alias: 1024
+  max_tokens_tables: 4096
+  max_records_per_paragraph: 8
+  max_tokens_paragraph_records: 1200
+
+embedding:
+  enabled: true
+  # A local SentenceTransformer-compatible model directory or Hugging Face ID.
+  model_path: /path/to/your/embedding/model
+  batch_size: 64
+
+retrieval:
+  planner_enabled: true
+  top_k: 12
+
+execution:
+  # The implementation enforces query-by-query online QA.
+  query_order: sequential
+  resume: true
+  stop_on_error: true
+  application_retries: 3
+  retry_sleep_seconds: 2.0
+  # Used only after all selected predictions exist.
+  evaluation_workers: 4
+
+evaluation:
+  protocol: sliders
+  require_complete_qa: true
+  run_hard_judge: true

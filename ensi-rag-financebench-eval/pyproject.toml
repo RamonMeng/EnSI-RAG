@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ensi-rag-financebench-eval"
+version = "1.0.0"
+description = "Query-isolated EnSI-RAG evaluation pipeline for FinanceBench"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "datasets>=2.20",
+  "numpy>=1.26",
+  "openai>=1.107",
+  "pydantic>=2.8",
+  "python-dotenv>=1.0",
+  "PyYAML>=6.0",
+  "requests>=2.32",
+  "sentence-transformers>=3.0",
+  "tqdm>=4.66",
+  "pymupdf>=1.24",
+  "pymupdf4llm>=0.0.17",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.2", "ruff>=0.6"]
+
+[tool.setuptools.packages.find]
+include = ["ensi_financebench*"]
+
+[tool.setuptools.package-data]
+ensi_financebench = ["prompts/evaluators/*.prompt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
