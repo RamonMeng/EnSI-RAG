@@ -1,0 +1,82 @@
+# GitHub-safe example configuration. Never commit a real API key.
+openai:
+  api_key_env: OPENAI_API_KEY
+  api_key: null
+  base_url: https://api.openai.com/v1
+  organization: null
+  project: null
+  timeout_seconds: 180
+  max_retries: 5
+
+dataset:
+  name: oolongbench/oolong-synth
+  split: test
+  # Sliders reports its OOLONG main result on the 256K subset.
+  context_len: 262144
+  dataset_filter: null
+  task_group: null
+  start: 0
+  limit: 20
+  cache_dir: data/huggingface_cache
+  # Optional offline alternative. When set, name/split are not downloaded.
+  local_jsonl: null
+
+paths:
+  output_root: data/oolong_runs
+  # If null, a deterministic directory is generated from split/context/start/limit.
+  work_dir: null
+
+models:
+  # Sliders' published GPT setup uses a smaller extraction model and GPT-4.1
+  # for answering/evaluation. All model IDs are independently replaceable.
+  record_extractor:
+    model: gpt-4.1-mini
+    temperature: 0.0
+    reasoning_effort: null
+    max_output_tokens: 4096
+  answer:
+    model: gpt-4.1
+    temperature: 0.0
+    reasoning_effort: null
+    max_output_tokens: 512
+  judge:
+    model: gpt-4.1
+    temperature: 0.0
+    reasoning_effort: null
+    max_output_tokens: 1024
+  numeric_extractor:
+    model: gpt-4.1
+    temperature: 0.0
+    reasoning_effort: null
+    max_output_tokens: 128
+
+execution:
+  # QA always finishes one query before starting the next query.
+  query_order: sequential
+  # Number of atomic OOLONG instances classified in one extraction API call.
+  record_batch_size: 24
+  # Concurrent extraction batches are limited to the current query only.
+  record_workers: 4
+  # Evaluation begins only after every selected query has a saved prediction.
+  evaluation_workers: 4
+  application_retries: 2
+  resume: true
+  fail_on_empty_label: true
+
+evaluation:
+  # Sliders runs both soft and hard evaluators for every query. The hard result
+  # is audit-only; OOLONG's main score uses soft for non-numeric questions and
+  # numeric deviation-aware scoring for numeric questions.
+  protocol: sliders
+  require_complete_qa: true
+  run_hard_judge: true
+  report_task_groups: [counting, user, timeline]
+
+embedding:
+  # OOLONG aggregation requires every classified instance. Main-result runs must
+  # therefore use retrieval_strategy=all_records; embeddings are not consulted.
+  enabled: false
+  retrieval_strategy: all_records
+  model_path: /path/to/your/embedding/model
+  device: cuda
+  batch_size: 64
