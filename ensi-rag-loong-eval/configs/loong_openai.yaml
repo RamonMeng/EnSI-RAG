@@ -1,0 +1,71 @@
+# All relative paths are resolved from the project root.
+data:
+  loong_jsonl: data/loong.jsonl
+  paper_doc_dir: data/doc/paper
+  financial_doc_dir: data/doc/financial
+  legal_json: data/doc/legal/legal.json
+
+output:
+  # Each command writes to: <base>/<domain_bucket>/n<num_queries>/
+  base_run_root: runs/loong_main
+
+selection:
+  # Applied to the single --domain chosen in the command.
+  level_percentages:
+    1: 40
+    2: 30
+    3: 20
+    4: 10
+  seed: 20240724
+  # Set balancing is always attempted. Enable this only when every level quota
+  # is at least 4 and hard Set 1-4 coverage is required.
+  require_all_sets_per_level: false
+
+openai:
+  base_url: https://api.openai.com/v1
+  api_key_env: OPENAI_API_KEY
+  # api_key: ""  # Supported, but .env is safer and is ignored by Git.
+  retries: 3
+  retry_sleep_seconds: 2.0
+
+models:
+  preprocessing:
+    model: gpt-4.1-mini
+    temperature: 0.0
+  answer:
+    model: gpt-4.1
+    temperature: 0.0
+  # Documentation only. This repository does not invoke the judge.
+  official_judge:
+    model: gpt-4-turbo-2024-04-09
+    temperature: 0.0
+
+embedding:
+  enabled: true
+  # Local SentenceTransformer directory or Hugging Face model ID.
+  model_path: models/qwen3-embedding-8b
+  batch_size: 64
+
+preprocessing:
+  paper:
+    use_llm_reference_extraction: false
+  legal:
+    # 0 keeps full content as a coarse fallback record while metadata drives retrieval.
+    content_chars: 0
+  financial:
+    use_llm: true
+    chunk_lines: 260
+    overlap_lines: 35
+    max_tokens_alias: 1024
+    max_tokens_tables: 4096
+
+qa:
+  # Required for the main experiment: every final prediction is LLM-generated.
+  force_llm_answer: true
+  disable_planner: false
+  top_k: 12
+  max_tokens_plan: 2048
+  max_tokens_answer: 2048
+
+runtime:
+  continue_on_error: false

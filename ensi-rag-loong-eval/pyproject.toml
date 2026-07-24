@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ensi-rag-loong-eval"
+version = "1.0.0"
+description = "Query-isolated EnSI-RAG QA pipeline for the Loong benchmark"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = [
+  "numpy>=1.24",
+  "openai>=1.30",
+  "python-dotenv>=1.0",
+  "PyYAML>=6.0",
+  "sentence-transformers>=2.7",
+  "tqdm>=4.66",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.5"]
+
+[project.scripts]
+loong-select = "ensi_loong.cli:select_main"
+loong-qa = "ensi_loong.cli:qa_main"
+loong-export = "ensi_loong.cli:export_main"
+loong-pipeline = "ensi_loong.cli:pipeline_main"
+
+[tool.setuptools.packages.find]
+include = ["ensi_loong*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
