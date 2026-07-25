@@ -1,1 +1,0 @@
-{"id": "sample", "level": 1, "set": 2, "type": "paper", "language": "en", "question": "q", "instruction": "i", "prompt_template": "{question}", "answer": "gold", "generate_response": "prediction"}

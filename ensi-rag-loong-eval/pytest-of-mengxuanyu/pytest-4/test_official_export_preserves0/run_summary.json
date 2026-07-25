@@ -1,9 +1,0 @@
-{
-  "selected": 1,
-  "completed": 1,
-  "failed": [],
-  "not_run": [],
-  "official_predictions": "/Users/mengxuanyu/Documents/Codex/2026-07-23/s/outputs/ensi-rag-loong-eval/pytest-of-mengxuanyu/pytest-4/test_official_export_preserves0/official_predictions.jsonl",
-  "ready_for_official_scoring": true,
-  "note": "No score is computed in this repository. Use the official Loong evaluator."
-}
