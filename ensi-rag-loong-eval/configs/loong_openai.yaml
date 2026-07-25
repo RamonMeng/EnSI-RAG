@@ -10,12 +10,21 @@ output:
   base_run_root: runs/loong_main
 
 selection:
-  # Applied to the single --domain chosen in the command.
-  level_percentages:
+  # Used by Legal ZH, Financial EN, and Financial ZH.
+  default_level_weights:
     1: 40
     2: 30
     3: 20
     4: 10
+  # Paper EN has no Level 1 or Level 2 queries. For this experiment, use
+  # Level 3 = 60% and Level 4 = 40%, so n=40 becomes 24 and 16.
+  domain_level_weights:
+    paper_en:
+      1: 0
+      2: 0
+      3: 60
+      4: 40
+  largest_remainder_domains: []
   seed: 20240724
   # Set balancing is always attempted. Enable this only when every level quota
   # is at least 4 and hard Set 1-4 coverage is required.
