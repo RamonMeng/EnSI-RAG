@@ -1,0 +1,26 @@
+Work directory: /work/hdd/bebu/jparekh/EnSI-RAG/ensi-rag-oolong-eval/data/oolong_runs/test_256k_q0_nall
+Query slice: start=0, limit=-1 (applied after filters)
+Step 0: wrote 400 selected queries to /work/hdd/bebu/jparekh/EnSI-RAG/ensi-rag-oolong-eval/data/oolong_runs/test_256k_q0_nall/selected_queries.jsonl
+Running strict query-wise OOLONG QA:   0%|          | 0/400 [00:00<?, ?it/s]Running strict query-wise OOLONG QA:   0%|          | 1/400 [07:41<51:11:19, 461.85s/it]Running strict query-wise OOLONG QA:   0%|          | 2/400 [15:03<49:43:55, 449.84s/it]Running strict query-wise OOLONG QA:   1%|          | 3/400 [21:39<46:53:04, 425.15s/it]Running strict query-wise OOLONG QA:   1%|          | 3/400 [30:11<66:34:24, 603.69s/it]
+Traceback (most recent call last):
+  File "/work/hdd/bebu/jparekh/EnSI-RAG/ensi-rag-oolong-eval/03_run_oolong_qa.py", line 5, in <module>
+    qa_main()
+  File "/work/hdd/bebu/jparekh/EnSI-RAG/ensi-rag-oolong-eval/ensi_oolong/cli.py", line 124, in qa_main
+    run_querywise_qa(config)
+  File "/work/hdd/bebu/jparekh/EnSI-RAG/ensi-rag-oolong-eval/ensi_oolong/steps.py", line 805, in run_querywise_qa
+    records = _build_records_for_query(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/hdd/bebu/jparekh/EnSI-RAG/ensi-rag-oolong-eval/ensi_oolong/steps.py", line 466, in _build_records_for_query
+    for passage, item in zip(batch, future.result(), strict=True):
+                                    ^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.11/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/usr/lib64/python3.11/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/hdd/bebu/jparekh/EnSI-RAG/ensi-rag-oolong-eval/ensi_oolong/steps.py", line 270, in _classify_batch
+    raise RuntimeError(
+RuntimeError: Extractor omitted or returned invalid labels for 22 passages in context 40024: oolong_11f560e79435d06e, oolong_16f98d5d1b55b099, oolong_1860dbe81f6c266c, oolong_1aee63a197717454, oolong_2d3354db27637bb3, oolong_5bb75c77e1779fa2, oolong_673ce43a22e4ee25, oolong_6aa0d19b831b81ac, oolong_6ae32a7ef95737c9, oolong_6d135ab4560fcbc1, oolong_71e6ecc8d66a336a, oolong_77fee3bd6ef950c3, oolong_a3f7813e7aee6170, oolong_aa226522cbbf0085, oolong_b262f09a283ba85f, oolong_bb28199d5d5693a4, oolong_d3dfff3bee5b854a, oolong_dfc0df8d44ee67e2, oolong_e701e01b746a3d8e, oolong_ef7006bf6454708c, oolong_f47c272ad1f405b1, oolong_f89125fb030e306f

@@ -73,6 +73,7 @@ def pipeline_argv(config: dict[str, Any], *, qa: bool) -> list[str]:
         "--overlap_lines", str(preprocessing.get("overlap_lines", 35)),
         "--max_records_per_paragraph", str(preprocessing.get("max_records_per_paragraph", 8)),
         "--max_tokens_paragraph_records", str(preprocessing.get("max_tokens_paragraph_records", 1200)),
+        "--paragraph_workers", str(preprocessing.get("paragraph_workers", 16)),
         "--embedding_model_path", str(embedding.get("model_path") or ""),
         "--embedding_batch_size", str(embedding.get("batch_size", 64)),
         "--top_k", str(retrieval.get("top_k", 12)),

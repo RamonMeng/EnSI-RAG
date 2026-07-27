@@ -1,0 +1,47 @@
+NVIDIA GH200 120GB, 97871 MiB
+[1] Loading Hugging Face dataset: PatronusAI/financebench split=train
+Loaded rows: 2
+Wrote raw rows: data/financebench/raw/financebench_hf_rows.jsonl
+Unique documents: 1
+[2] Downloading PDFs
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:00<00:00, 13.63it/s]
+[3] Converting PDFs to Markdown
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:00<00:00, 26.93it/s]
+
+Done.
+Rows: 2
+Unique docs: 1
+PDF download ok: 1/1
+Markdown convert ok: 1/1
+Query manifest: data/financebench/manifests/query_manifest.jsonl
+Doc manifest: data/financebench/manifests/doc_manifest.jsonl
+Failures: data/financebench/logs/download_convert_failures.jsonl
+====================================================================================================
+FinanceBench query-isolated V3 adapter
+Queries: 2 | global_start=0 | limit=2
+Data directory: /work/hdd/bebu/jparekh/EnSI-RAG/ensi-rag-financebench-eval/data/financebench
+Query source: local_manifest:/work/hdd/bebu/jparekh/EnSI-RAG/ensi-rag-financebench-eval/data/financebench/manifests/query_manifest.jsonl
+Work directory: /work/hdd/bebu/jparekh/EnSI-RAG/ensi-rag-financebench-eval/data/financebench_runs/train_q0_n2
+Shared document cache: /work/hdd/bebu/jparekh/EnSI-RAG/ensi-rag-financebench-eval/data/financebench_runs/train_q0_n2/document_cache
+Loong V3 modules: /work/hdd/bebu/jparekh/EnSI-RAG/ensi-rag-financebench-eval/ensi_financebench
+Reuse: one filing -> one persistent passages/records/embedding cache -> many query-specific QA runs
+Corpus: one natural paragraph per passage + Loong financial-table row passages
+Paragraph records: property/relation/aspect extraction
+Gold leakage policy: answer/evidence/justification are never used to build or retrieve passages
+====================================================================================================
+
+----------------------------------------------------------------------------------------------------
+[1/2] financebench_id_03029: What is the FY2018 capital expenditure amount (in USD millions) for 3M? Give a response to the question by relying on the details shown in the cash flow statement.
+Private query directory: /work/hdd/bebu/jparekh/EnSI-RAG/ensi-rag-financebench-eval/data/financebench_runs/train_q0_n2/query_00000_financebench_id_03029
+Document cache MISS: preprocessing 3M_2018_10K__f5542a26ab.md
+Building Loong financial table passages:   0%|          | 0/1 [00:00<?, ?it/s]Building Loong financial table passages: 100%|██████████| 1/1 [03:32<00:00, 212.61s/it]Building Loong financial table passages: 100%|██████████| 1/1 [03:32<00:00, 212.61s/it]
+Wrote query map: /work/hdd/bebu/jparekh/EnSI-RAG/ensi-rag-financebench-eval/data/financebench_runs/train_q0_n2/document_cache/3M_2018_10K__f5542a26ab__e0f7433b2b/query_passage_map.jsonl
+Wrote passages: /work/hdd/bebu/jparekh/EnSI-RAG/ensi-rag-financebench-eval/data/financebench_runs/train_q0_n2/document_cache/3M_2018_10K__f5542a26ab__e0f7433b2b/passages.jsonl
+Wrote doc metadata: /work/hdd/bebu/jparekh/EnSI-RAG/ensi-rag-financebench-eval/data/financebench_runs/train_q0_n2/document_cache/3M_2018_10K__f5542a26ab__e0f7433b2b/doc_metadata.jsonl
+Selected queries: 1
+Loong doc references: 1
+Resolved actual files: 1
+Missing doc references: 0
+Row-level metric passages: 714
+Building financial records:   0%|          | 0/1984 [00:00<?, ?passage/s]Building financial records:  35%|███▍      | 691/1984 [00:00<00:00, 6900.71passage/s]Building financial records:  98%|█████████▊| 1935/1984 [00:00<00:00, 10155.72passage/s]Building financial records: 100%|██████████| 1984/1984 [00:00<00:00, 9732.80passage/s] 
+[2026-07-26T00:07:55.937] error: *** JOB 2728321 ON gh053 CANCELLED AT 2026-07-26T00:07:55 DUE to SIGNAL Terminated ***

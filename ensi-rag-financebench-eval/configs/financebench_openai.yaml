@@ -52,11 +52,13 @@ preprocessing:
   max_tokens_tables: 4096
   max_records_per_paragraph: 8
   max_tokens_paragraph_records: 1200
+  # Concurrent LLM calls for paragraph record extraction (I/O-bound).
+  paragraph_workers: 16
 
 embedding:
   enabled: true
   # A local SentenceTransformer-compatible model directory or Hugging Face ID.
-  model_path: /path/to/your/embedding/model
+  model_path: /work/hdd/bebu/jparekh/models/Octen-Embedding-8B
   batch_size: 64
 
 retrieval:

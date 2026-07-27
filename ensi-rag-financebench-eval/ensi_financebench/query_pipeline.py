@@ -47,8 +47,15 @@ import time
 import traceback
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
+
+try:
+    from tqdm import tqdm
+except ImportError:  # pragma: no cover
+    def tqdm(x, **kwargs):
+        return x
 
 
 SENTINEL_DOC_NAME = "__financebench_target__"
@@ -824,9 +831,36 @@ def build_paragraph_structured_records(
             disable_thinking=args.disable_thinking,
         )
 
+    # Concurrent LLM extraction: paragraph passages are independent, so their
+    # extraction calls run in a thread pool. Results are consumed in the
+    # original passage order below, keeping records deterministic.
+    llm_raw: Dict[int, Tuple[str, str]] = {}
+    if llm is not None and paragraph_passages:
+        def _extract_paragraph(indexed: Tuple[int, Dict[str, Any]]) -> Tuple[int, str, str]:
+            idx, passage = indexed
+            try:
+                raw = llm.chat(
+                    PARAGRAPH_RECORD_SYSTEM,
+                    paragraph_record_prompt(passage, args.max_records_per_paragraph),
+                    max_tokens=args.max_tokens_paragraph_records,
+                )
+                return idx, raw, ""
+            except Exception as exc:
+                return idx, "", str(exc)
+
+        workers = max(1, int(getattr(args, "paragraph_workers", 16) or 16))
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            for idx, raw, err in tqdm(
+                pool.map(_extract_paragraph, enumerate(paragraph_passages)),
+                total=len(paragraph_passages),
+                desc="Extracting paragraph records",
+                unit="paragraph",
+            ):
+                llm_raw[idx] = (raw, err)
+
     errors = 0
     created = 0
-    for passage in paragraph_passages:
+    for passage_index, passage in enumerate(paragraph_passages):
         companies = record_module.clean_company_list(passage.get("company", []))
         if not companies:
             fallback_company = normalize_space(passage.get("source_doc_name"))
@@ -848,19 +882,18 @@ def build_paragraph_structured_records(
         specs: List[Dict[str, Any]] = []
         extraction_error = ""
         if llm is not None:
-            try:
-                raw = llm.chat(
-                    PARAGRAPH_RECORD_SYSTEM,
-                    paragraph_record_prompt(passage, args.max_records_per_paragraph),
-                    max_tokens=args.max_tokens_paragraph_records,
-                )
-                obj = qa_module.safe_json_loads(raw)
-                raw_specs = obj.get("records", []) if isinstance(obj, dict) else []
-                if isinstance(raw_specs, list):
-                    specs = [spec for spec in raw_specs if isinstance(spec, dict)]
-            except Exception as exc:
-                extraction_error = str(exc)
+            raw, extraction_error = llm_raw.get(passage_index, ("", "missing extraction result"))
+            if extraction_error:
                 errors += 1
+            else:
+                try:
+                    obj = qa_module.safe_json_loads(raw)
+                    raw_specs = obj.get("records", []) if isinstance(obj, dict) else []
+                    if isinstance(raw_specs, list):
+                        specs = [spec for spec in raw_specs if isinstance(spec, dict)]
+                except Exception as exc:
+                    extraction_error = str(exc)
+                    errors += 1
 
         if not specs:
             specs = [
@@ -1329,6 +1362,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--max_records_per_paragraph", type=int, default=8)
     parser.add_argument("--max_tokens_paragraph_records", type=int, default=1200)
+    parser.add_argument("--paragraph_workers", type=int, default=16)
 
     parser.add_argument("--embedding_model_path", default="")
     parser.add_argument("--embedding_batch_size", type=int, default=64)

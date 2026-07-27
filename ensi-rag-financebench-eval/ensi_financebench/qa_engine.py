@@ -1153,6 +1153,15 @@ class EmbeddingModel:
                     self.model = _EMBEDDING_MODEL_CACHE[cache_key]
                     print(f"Reusing in-memory embedding model: {cache_key}")
                 else:
+                    try:
+                        # Compute nodes cannot JIT-compile Triton's cc stub, so
+                        # route torch._native ops back to standard aten kernels.
+                        from torch._native import registry as _torch_native_registry
+                        _torch_native_registry.deregister_op_overrides(
+                            disable_dsl_names=["triton", "cutedsl"]
+                        )
+                    except Exception:
+                        pass
                     from sentence_transformers import SentenceTransformer  # type: ignore
                     self.model = SentenceTransformer(model_path, trust_remote_code=True)
                     _EMBEDDING_MODEL_CACHE[cache_key] = self.model
